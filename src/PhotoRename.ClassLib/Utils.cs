@@ -1,52 +1,49 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Configuration;
-using System.Drawing;
-using System.Drawing.Imaging;
-using System.Globalization;
+using System;
 using System.IO;
-using System.Text;
-using System.Text.RegularExpressions;
 
 namespace PhotoRename.ClassLib
 {
+    /// <summary>
+    /// Provides backward-compatible access to <see cref="PhotoMetadata"/>.
+    /// </summary>
+    [Obsolete("Use PhotoMetadata instead.")]
     public class Utils
     {
-
-        //we init this once so that if the function is repeatedly called
-        //it isn't stressing the garbage man
-        private static Regex r = new Regex(":");
-
+        /// <summary>
+        /// Initializes the compatibility facade.
+        /// </summary>
         public Utils()
         {
-
         }
-        
+
+        /// <summary>
+        /// Gets the EXIF capture date formatted as a filename timestamp.
+        /// </summary>
+        /// <param name="fullPath">The path to the image file.</param>
+        /// <param name="offset">The fixed number of hours to add to the EXIF capture date.</param>
+        /// <returns>The capture date formatted as <c>yyyyMMdd_HHmmss</c>.</returns>
+        /// <exception cref="ArgumentException">The path is null, empty, or whitespace.</exception>
+        /// <exception cref="InvalidDataException">The image is invalid, unsupported, or has missing or malformed capture-date metadata.</exception>
+        /// <exception cref="IOException">A file-system error occurs while opening the image.</exception>
+        /// <exception cref="UnauthorizedAccessException">Access to the image is denied.</exception>
         public static string GetFileNameTakenFromImage(string fullPath, Int32 offset)
         {
-            return string.Format("{0:yyyyMMdd_HHmmss}",GetDateTakenFromImage(fullPath, offset));
+            return PhotoMetadata.GetFileNameTakenFromImage(fullPath, offset);
         }
 
-        //retrieves the datetime WITHOUT loading the whole image
+        /// <summary>
+        /// Gets the EXIF DateTime Original value with a fixed-hour offset applied.
+        /// </summary>
+        /// <param name="fullPath">The path to the image file.</param>
+        /// <param name="offset">The fixed number of hours to add to the EXIF capture date.</param>
+        /// <returns>The adjusted capture date.</returns>
+        /// <exception cref="ArgumentException">The path is null, empty, or whitespace.</exception>
+        /// <exception cref="InvalidDataException">The image is invalid, unsupported, or has missing or malformed capture-date metadata.</exception>
+        /// <exception cref="IOException">A file-system error occurs while opening the image.</exception>
+        /// <exception cref="UnauthorizedAccessException">Access to the image is denied.</exception>
         public static DateTime GetDateTakenFromImage(string fullPath, Int32 offset)
         {
-            if (string.IsNullOrEmpty(fullPath))
-            {
-                throw new ArgumentException("Mandatory", nameof(fullPath));
-            }
-            using (FileStream fs = new FileStream(fullPath, FileMode.Open, FileAccess.Read))
-            using (Image img = Image.FromStream(fs, false, false))
-            {
-                DateTime date = DateTime.MinValue;
-                //Date Time Original
-                PropertyItem propertyItem = img.GetPropertyItem(0x9003);                
-                if (propertyItem != null)
-                {
-                    string dateTaken = r.Replace(Encoding.UTF8.GetString(propertyItem.Value), "-", 2);
-                    date = DateTime.Parse(dateTaken).AddHours(offset);
-                }
-                return date;
-            }
-        }  
+            return PhotoMetadata.GetDateTakenFromImage(fullPath, offset);
+        }
     }
 }

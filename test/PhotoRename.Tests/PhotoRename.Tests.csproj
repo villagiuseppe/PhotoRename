@@ -14,6 +14,11 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\PhotoRename.ClassLib\PhotoRename.ClassLib.csproj" />
+    <ProjectReference Include="..\..\src\PhotoRename.ConsoleApp\PhotoRename.ConsoleApp.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="data\TestImage.jpg" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>
